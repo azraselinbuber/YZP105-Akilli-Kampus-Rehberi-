@@ -1,70 +1,149 @@
-# Görev 1: Kampüs Haritası, Rota Planlama ve Karar Kuralları
+Görev 1 – Rota bulma ve karar kuralları
+1. Kampüs haritası
+Kampüsteki noktalar:
 
-**Öğrenci Grubu:** Çift (Öğrenci numarasının son rakamı çift)  
-**Başlangıç Noktası:** Giriş (`G`)  
-**Hedef Nokta:** Kütüphane (`K`)  
-**Kapalı Bağlantı:** Danışma – Kütüphane (`D – K`)
+G: Giriş
 
----
+D: Danışma
 
-## 1. Tüm Bağlantılar Açıkken En Kısa Rota
+A: Asansör
 
-Kampüsteki çift yönlü bağlantılar (her birinin maliyeti 1 adım):
-* `G – D`, `G – A`
-* `D – K`, `D – O`
-* `A – L`, `A – O`
-* `K – L`
+K: Kütüphane
 
-Başlangıç noktası `G` ile hedef `K` arasındaki tüm olası basit yollar incelendiğinde:
-* `G → D → K`: **2 adım**
-* `G → A → L → K`: **3 adım**
-* `G → D → O → A → L → K`: **5 adım**
-* `G → A → O → D → K`: **4 adım**
+L: Laboratuvar
 
-**Sonuç:**  
-Tüm bağlantılar açıkken en kısa rota **`G → D → K`** (Giriş → Danışma → Kütüphane) olup toplam maliyeti **2 adımdır**.
+O: Öğrenci İşleri
 
----
+Bağlantılar çift yönlüdür ve her bağlantının maliyeti 1 adımdır.
 
-## 2. Kapalı Bağlantı (`D – K`) Dikkate Alındığında Alternatif En Kısa Rota
+Kampüs bağlantı şeması
 
-`D – K` bağlantısı kapalı olduğunda Danışma (`D`) üzerinden doğrudan Kütüphane'ye (`K`) geçiş yapılamaz. Kalan bağlantılar üzerinden `G` noktasından `K` noktasına ulaşan yollar:
-* `G → A → L → K`: **3 adım**
-* `G → D → O → A → L → K`: **5 adım**
+Disruping Drug Cartels Using Graph Theory | CyberMouse
+ 
+Aşağıdaki rotalar verilen bağlantı listesine göre hesaplanmıştır; görsel yalnızca şematik anlatım içindir.
 
-**Sonuç:**  
-`D – K` bağlantısı kapalıyken alternatif en kısa rota **`G → A → L → K`** (Giriş → Asansör → Laboratuvar → Kütüphane) olup toplam maliyeti **3 adımdır**.
+G – D
 
-| Durum | En Kısa Rota | Geçilen Noktalar | Adım Sayısı |
-| :--- | :--- | :--- | :---: |
-| Tüm bağlantılar açık | `G → D → K` | Giriş → Danışma → Kütüphane | 2 |
-| `D – K` bağlantısı kapalı | `G → A → L → K` | Giriş → Asansör → Laboratuvar → Kütüphane | 3 |
+G – A
 
----
+D – K
 
-## 3. BFS ve DFS Algoritmalarının Karşılaştırılması
+D – O
 
-| Kriter | BFS (Genişlik Öncelikli Arama) | DFS (Derinlik Öncelikli Arama) |
-| :--- | :--- | :--- |
-| **Çalışma Mantığı** | Başlangıç düğümünden başlayarak önce aynı mesafedeki (1. seviye, sonra 2. seviye) tüm komşuları sırayla gezer. | Bir dal boyunca gidebildiği en derin noktaya kadar ilerler, çıkmaza girince geri döner (backtracking). |
-| **Veri Yapısı** | Kuyruk (Queue - FIFO: İlk giren ilk çıkar) | Yığın (Stack - LIFO: Son giren ilk çıkar) |
-| **En Kısa Yol Garantisi** | **Var** (Tüm kenar ağırlıkları eşit/1 adım olduğunda bulduğu ilk çözüm her zaman en kısa yoldur.) | **Yok** (Önce uzun bir dala sapıp hedefe daha fazla adımda ulaşabilir.) |
-| **Bellek Kullanımı** | Geniş graflarda aynı seviyedeki tüm düğümleri kuyrukta tuttuğu için daha fazla bellek tüketir. | Sadece aktif yol üzerindeki düğümleri tuttuğu için genellikle daha az bellek tüketir. |
+A – L
 
-**Bu Problem İçin En Uygun Algoritma: BFS (Breadth-First Search)**  
-**Gerekçesi:**  
-Kampüs haritasındaki tüm bağlantıların maliyeti eşittir (her biri **1 adım**). Ağırlıksız (veya eşit ağırlıklı) bir grafta iki düğüm arasındaki **en kısa (en az adımlı) rotayı garanti eden** algoritma BFS'dir.
+A – O
 
-* **BFS ile çözüm (D – K kapalıyken):** `G` düğümünden 1 adımda `{D, A}` kuyruğa eklenir. Ardından 2 adımda `D`'den `{O}`, `A`'dan `{L, O}` eklenir. 3. adımda `L`'den `K` bulunur ve algoritma en kısa yol olan `G → A → L → K` (3 adım) sonucunu garanti ederek durur.
-* **DFS ile risk:** DFS eğer önce `D` yönünü ve ardından `O` yönünü seçerse `G → D → O → A → L → K` şeklinde **5 adımlık** bir yolu ilk çözüm olarak bulabilir; en kısa yolu garanti etmek için tüm grafı taramak zorunda kalır.
+K – L
 
----
+2. Tüm bağlantılar açıkken en kısa rotalar
+Çift grup – Hedef Kütüphane (K)
 
-## 4. IF–THEN Karar Kuralları
+G → D → K
 
-### Kural 1: Bağlantının Kapalı Olması Durumu
-```text
-IF (seçilen_rota üzerindeki bir bağlantı == "KAPALI")
-THEN (kapalı bağlantıyı mevcut graftan geçici olarak çıkar)
-     AND (BFS algoritmasını kalan aktif bağlantılar üzerinde yeniden çalıştır)
-     AND (kullanıcıya hangi bağlantının kapalı olduğunu belirterek alternatif en kısa rotayı sun)
+Adım 1: Giriş – Danışma
+
+Adım 2: Danışma – Kütüphane
+
+Toplam maliyet: 2 adım.
+
+Tek grup – Hedef Laboratuvar (L)
+
+G → A → L
+
+Adım 1: Giriş – Asansör
+
+Adım 2: Asansör – Laboratuvar
+
+Toplam maliyet: 2 adım.
+
+3. Kapalı bağlantı varken alternatif rotalar
+Çift grup: D – K bağlantısı kapalı
+
+Normalde kullanılan G → D → K rotası artık geçerli değildir.
+
+Alternatif rota:
+
+Giriş
+Asansör
+Laboratuvar
+Kütüphane
+G → A → L → K
+Toplam: 3 adım
+
+Tek grup: A – L bağlantısı kapalı
+
+Normalde kullanılan G → A → L rotası artık geçerli değildir.
+
+Alternatif rota:
+
+Giriş
+Danışma
+Kütüphane
+Laboratuvar
+G → D → K → L
+Toplam: 3 adım
+
+4. Rota sonuçlarının karşılaştırılması
+Senaryo
+
+Normal rota
+
+Alternatif rota
+
+Çift – K
+
+2 adım
+
+3 adım
+
+Tek – L
+
+2 adım
+
+3 adım
+
+5. BFS ve DFS algoritmalarının karşılaştırılması
+BFS (Breadth-First Search):
+
+Önce başlangıç noktasına yakın düğümleri ziyaret eder.
+
+Katman katman ilerler.
+
+Ağırlıksız grafiklerde en kısa yolu bulmayı garanti eder.
+
+Bu problemde her bağlantı 1 adım olduğu için uygundur.
+
+DFS (Depth-First Search):
+
+Bir yönde mümkün olduğunca derine ilerler.
+
+Çıkmazla karşılaşırsa geri döner.
+
+En kısa yolu bulmayı garanti etmez.
+
+Daha uzun bir rota bulabilir.
+
+Sonuç: Bu problem için BFS algoritması daha uygundur. Çünkü amaç, kapalı bağlantıları dikkate alarak girişten hedefe en az adımla ulaşmaktır. BFS, ağırlıksız grafiklerde en kısa yolu garanti eder.
+
+6. IF–THEN karar kuralları
+Kural 1 – Bağlantının kapalı olması
+
+IF kullanıcının gitmek istediği rota üzerinde kapalı bir bağlantı varsa,
+
+THEN kapalı bağlantı kullanılmamalı, mevcut bağlantılar üzerinden alternatif en kısa rota hesaplanmalıdır.
+
+Örnek: Çift gruptaki bir kullanıcı Kütüphaneye gitmek istediğinde D–K bağlantısı kapalıysa sistem G → A → L → K rotasını önerir.
+
+Kural 2 – Hedef bilgisinin belirtilmemesi
+
+IF kullanıcı hedef noktasını belirtmemişse,
+
+THEN sistem rastgele rota oluşturmamalı ve kullanıcıya gitmek istediği yeri sormalıdır.
+
+Örnek:
+
+Kullanıcı: "Bir yere gitmek istiyorum."
+
+Asistan: "Size yardımcı olabilmem için hangi noktaya gitmek istediğinizi belirtir misiniz? Kütüphane, Laboratuvar, Öğrenci İşleri veya başka bir kampüs noktası olabilir."
+
